@@ -2,6 +2,7 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getLocalePath } from "../i18n/paths";
 import { languages, locales, useTranslations, type Lang } from "../i18n/ui";
+import Grain from "./Grain.astro";
 
 interface Props {
   lang: Lang;
@@ -54,14 +55,16 @@ const alternates = locales.filter((code) => code !== lang);
         </a>
       ))}
   </div>
+  <Grain />
 </header>
 
 <style>
   header {
     position: sticky;
     top: 0;
-    /* Above the sticky section titles, which are above the content. */
-    z-index: 2;
+    /* Above the sticky section titles and work images, so it carries its own
+       grain. */
+    z-index: var(--layer-header);
     /* Stays put while the page under it transitions. */
     view-transition-name: site-header;
     padding-block: var(--header-gap) 0;

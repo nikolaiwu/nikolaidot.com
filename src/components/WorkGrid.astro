@@ -14,7 +14,7 @@ const { entries, lang } = Astro.props;
 <!-- Cards in alternating 7/5 and 5/7 rows. -->
 <ul class="grid">
   {entries.map((entry, i) => (
-    <li class="parallax">
+    <li>
       <WorkCard entry={entry} lang={lang} index={i + 1} />
     </li>
   ))}
@@ -26,14 +26,9 @@ const { entries, lang } = Astro.props;
     list-style: none;
   }
 
-  /* Neighbouring cards drift apart. */
+  /* No parallax: its translate would trap the cover images below the grain. */
   li {
-    --depth: 1.2;
     grid-column: span 12;
-
-    &:nth-child(even) {
-      --depth: -1.2;
-    }
   }
 
   @media (width >= 48rem) {

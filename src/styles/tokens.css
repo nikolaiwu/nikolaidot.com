@@ -68,6 +68,15 @@
   --header-row: 2.75rem;
   --header-height: calc(var(--header-gap) + var(--header-row) + 2px);
   --sticky-top: calc(var(--header-height) + var(--header-gap));
+
+  /* Stacking order. The grain covers the page; work images sit above it, so
+     their own design shows, and whatever passes over them carries its own. */
+  --layer-grain: 1;
+  --layer-media: 2;
+  --layer-sticky: 3;
+  --layer-header: 4;
+  --layer-notice: 5;
+  --layer-skip: 6;
 }
 
 /* On phones the nav wraps under the name: two rows. The rule between them sits

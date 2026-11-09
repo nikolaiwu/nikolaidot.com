@@ -68,7 +68,11 @@ const { title, client, role, summary, cover } = entry.data;
   /* Accent duotone with a halftone screen; hover shows the real colours. */
   .media {
     position: relative;
+    /* Above the page grain, which would muddy the project's own design.
+       Clicks pass through to the card's link. */
+    z-index: var(--layer-media);
     overflow: hidden;
+    pointer-events: none;
     background: var(--color-accent);
     border-radius: var(--space-2xs);
 

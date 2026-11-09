@@ -94,6 +94,13 @@ const number = String(index + 1).padStart(2, "0");
 </Base>
 
 <style>
+  /* Project images sit above the page grain, so their own design shows. */
+  .cover,
+  .prose :global(img) {
+    position: relative;
+    z-index: var(--layer-media);
+  }
+
   .cover {
     --depth: -1;
     overflow: hidden;
