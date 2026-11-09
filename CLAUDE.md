@@ -50,16 +50,16 @@ Messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org
 ## Styles
 
 - Global CSS lives in `src/styles/`. `main.css` is the single entry point, imported by `Base.astro`: `reset.css` (in the `reset` cascade layer, so any unlayered rule overrides it), `tokens.css`, `base.css`, `typography.css`, `layout.css`, `motion.css`. Component styles stay in scoped `<style>` blocks.
-- `tokens.css` holds primitives (`--neutral-*`, `--blue-*`) and semantic tokens. Components use only the semantic ones: `--color-*`, `--font-*`, `--weight-display`, `--text-*`, `--leading-*`, `--space-*`, `--container-max`, `--gutter`, `--grid-*`, `--header-*`, `--sticky-top`.
+- `tokens.css` holds primitives (`--neutral-*`, `--blue-*`) and semantic tokens. Components use only the semantic ones: `--color-*`, `--font-*`, `--weight-display`, `--text-*`, `--leading-*`, `--space-*`, `--container-max`, `--gutter`, `--grid-*`, `--header-*`, `--sticky-top`, `--layer-*`.
 - `--blue-500` is `#3555ed`, not a rounder value, so the accent passes 4.5:1 on the light background.
 - Scoped styles: Astro scopes only the outer selector of a nested rule, so nest only same-element selectors (`&:hover`, `&::before`, `&.active`) and `@media`. Write descendant selectors flat (`.cta .body`), so each part gets the scope. Reaching into a child component takes `:global()`.
 - A `class` passed to a component carries the parent's scope only when the component spreads `...rest` onto its root, as `Arrow` does. Otherwise style it with `:global()` from the parent.
-- `body::before` and `body::after` lay a print grain over the whole page.
+- `Grain` lays a print grain over the page: `<Grain page />` in `Base`, fixed above the content. Work images (card covers, case study cover and body images) sit above it, so their own design shows. Anything above them (the header, stuck section titles, the sample notice) carries its own `<Grain />`, absolutely positioned and clipped to it. The specks are fixed to the viewport, so every grain lines up with the page's.
 - Colors follow the system scheme through `color-scheme: light dark` and `light-dark()`. No theme toggle.
 - Type sizes above `--text-sm` are fluid `clamp()` values, from 360px to 1280px viewports. Headings get their sizes in `typography.css`.
 - `.container` centers content at `--container-max` with `--gutter` padding. Components apply it themselves: on the element when it has no full-width background, or on an inner wrapper when it does (the hero).
 - `.grid` is a `--grid-columns` (12) column grid with a fluid `--grid-gap`. Children span all columns by default; components set `grid-column` to place them. It combines with `.container` on the same element.
-- The header is sticky. Other sticky elements stick only from `64rem`, at `inset-block-start: var(--sticky-top)`: below the header plus the gap above it. `html` has the same `scroll-padding-block-start`. Stacking order: the header (`z-index: 2`) above sticky section titles (`1`) above content.
+- The header is sticky. Other sticky elements stick only from `64rem`, at `inset-block-start: var(--sticky-top)`: below the header plus the gap above it. `html` has the same `scroll-padding-block-start`. Stacking order is the `--layer-*` tokens, from the bottom: grain, work images, sticky titles, header, sample notice, skip link.
 
 ## Motion
 
@@ -128,7 +128,7 @@ Messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org
 - `Icon` holds brand marks from Simple Icons (CC0) and line icons from Lucide (ISC). Without `label` it's decorative; with one it's announced and shows a tooltip.
 - Each icon is a single path. Lucide icons are flattened: circles, rects and lines become path commands, and a leading relative `m` becomes absolute (`m18 19 1-7` → `M18 19l1-7`), or the joined subpaths drift.
 - `ScrambleText` retypes its text through random glyphs (the `text` property), instantly under reduced motion.
-- `WorkGrid` lays out work cards in alternating 7/5 and 5/7 rows; `WorkCard` and `SpecSheet` are the card and the spec-sheet aside.
+- `WorkGrid` lays out work cards in alternating 7/5 and 5/7 rows, with no parallax: its `translate` would trap the covers below the grain. `WorkCard` and `SpecSheet` are the card and the spec-sheet aside. The card cover ignores pointer events, so clicks reach the card's link.
 
 ## Case studies
 
