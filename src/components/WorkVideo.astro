@@ -1,0 +1,147 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { useTranslations, type Lang } from "../i18n/ui";
+import type { VideoSource } from "../lib/video";
+
+interface Props {
+  sources: VideoSource[];
+  /** Shown before the clip loads, and instead of it under reduced motion. */
+  poster: ImageMetadata;
+  /** What the clip shows, for screen readers. */
+  alt: string;
+  lang: Lang;
+}
+
+const { sources, poster, alt, lang } = Astro.props;
+const t = useTranslations(lang);
+const { src: posterSrc } = await getImage({ src: poster });
+---
+
+<work-video data-play={t("video.play")} data-pause={t("video.pause")}>
+  <!-- Native controls until the script takes over. -->
+  <video
+    muted
+    loop
+    playsinline
+    controls
+    preload="none"
+    poster={posterSrc}
+    width={poster.width}
+    height={poster.height}
+    aria-label={alt}
+  >
+    {sources.map(({ src, type }) => (
+      <source src={src} type={type} />
+    ))}
+  </video>
+  <button class="toggle label" type="button" hidden>
+    {t("video.play")}
+  </button>
+</work-video>
+
+<script>
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Plays while at least half in view, unless the reader paused it or prefers
+  // reduced motion. The button is the pause control looping motion needs.
+  class WorkVideo extends HTMLElement {
+    #listeners = new AbortController();
+    #observer?: IntersectionObserver;
+    #inView = false;
+    #paused = reducedMotion.matches;
+
+    connectedCallback() {
+      const video = this.querySelector("video")!;
+      const button = this.querySelector("button")!;
+      const { signal } = this.#listeners;
+
+      video.controls = false;
+      button.hidden = false;
+
+      const update = () => {
+        if (this.#inView && !this.#paused) video.play().catch(() => {});
+        else video.pause();
+      };
+      const label = () => {
+        button.textContent = video.paused
+          ? this.dataset.play!
+          : this.dataset.pause!;
+      };
+
+      button.addEventListener(
+        "click",
+        () => {
+          this.#paused = !video.paused;
+          update();
+        },
+        { signal },
+      );
+      reducedMotion.addEventListener(
+        "change",
+        () => {
+          this.#paused = reducedMotion.matches;
+          update();
+        },
+        { signal },
+      );
+      video.addEventListener("play", label, { signal });
+      video.addEventListener("pause", label, { signal });
+
+      this.#observer = new IntersectionObserver(
+        ([entry]) => {
+          this.#inView = entry.isIntersecting;
+          update();
+        },
+        { threshold: 0.5 },
+      );
+      this.#observer.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.#listeners.abort();
+      this.#observer?.disconnect();
+    }
+  }
+
+  customElements.define("work-video", WorkVideo);
+</script>
+
+<style>
+  work-video {
+    position: relative;
+    display: block;
+  }
+
+  video {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .toggle {
+    position: absolute;
+    inset-block-end: var(--space-s);
+    inset-inline-end: var(--space-s);
+    padding: var(--space-2xs) var(--space-s);
+    color: var(--color-background);
+    background: var(--color-foreground);
+    border: 1px solid var(--color-foreground);
+    border-radius: var(--space-l);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+
+    &:hover {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toggle {
+      transition: none;
+    }
+  }
+</style>

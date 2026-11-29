@@ -5,8 +5,10 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import Arrow from "../components/Arrow.astro";
 import PageHeader from "../components/PageHeader.astro";
 import PillLink from "../components/PillLink.astro";
+import WorkVideo from "../components/WorkVideo.astro";
 import WorkYear from "../components/WorkYear.astro";
 import { useTranslations, type Lang } from "../i18n/ui";
+import { getVideoSources } from "../lib/video";
 import { getSlug, getWork, type WorkEntry } from "../lib/work";
 import Base from "./Base.astro";
 
@@ -17,7 +19,8 @@ interface Props {
 }
 
 const { entry, lang, translated } = Astro.props;
-const { title, client, role, stack, summary, cover, url } = entry.data;
+const { title, client, role, stack, summary, cover, video, url } = entry.data;
+const sources = getVideoSources(entry);
 const { Content } = await render(entry);
 const t = useTranslations(lang);
 
@@ -40,7 +43,16 @@ const number = String(index + 1).padStart(2, "0");
         class="cover parallax"
         style={{ viewTransitionName: `cover-${getSlug(entry)}` }}
       >
-        <Image src={cover} alt="" />
+        {video ? (
+          <WorkVideo
+            sources={sources}
+            poster={cover}
+            alt={video.alt}
+            lang={lang}
+          />
+        ) : (
+          <Image src={cover} alt="" />
+        )}
       </div>
 
       <div class="body grid">

@@ -57,6 +57,8 @@ export const bg: typeof en = {
   "work.stack": "Технологии",
   "work.visit": "Към сайта",
   "work.back": "Всички проекти",
+  "video.play": "Пусни",
+  "video.pause": "Пауза",
   "about.title": "За мен",
   "about.kicker": "Профил",
   "about.cv": "Изтеглете CV (PDF, на английски)",

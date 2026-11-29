@@ -2,18 +2,14 @@ import { existsSync } from "node:fs";
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { workDir } from "./lib/work-dir.mjs";
 
-// Real case studies live outside this repo, in CONTENT_DIR. Without it, the placeholders build.
-const workBase = process.env.CONTENT_DIR
-  ? `${process.env.CONTENT_DIR}/work`
-  : "./src/content/work";
-
-if (!existsSync(workBase)) {
-  throw new Error(`No case studies at ${workBase}`);
+if (!existsSync(workDir)) {
+  throw new Error(`No case studies at ${workDir}`);
 }
 
 const work = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: workBase }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: workDir }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -24,6 +20,15 @@ const work = defineCollection({
       // One sentence, used for cards and meta
       summary: z.string(),
       cover: image(),
+      // A clip shown in place of the cover on the case study, with the cover as its poster.
+      // Paths are relative to the entry, like images.
+      video: z
+        .object({
+          mp4: z.string(),
+          webm: z.string().optional(),
+          alt: z.string(),
+        })
+        .optional(),
       status: z.enum(["live", "archived"]),
       // Omit for archived projects
       url: z.url().optional(),

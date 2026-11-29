@@ -54,6 +54,8 @@ export const en = {
   "work.stack": "Stack",
   "work.visit": "Visit site",
   "work.back": "All work",
+  "video.play": "Play",
+  "video.pause": "Pause",
   "about.title": "About",
   "about.kicker": "Profile",
   "about.cv": "Download CV (PDF)",
