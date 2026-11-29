@@ -137,10 +137,13 @@ Messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org
 - Real case studies are never committed here. They live in a private sibling repo, `../nikolaidot.com-content/`, read through `CONTENT_DIR` (the `:live` scripts). Without it, the build uses the placeholders in `src/content/work/`; that's what CI and GitHub Pages build. A missing `CONTENT_DIR` folder fails the build.
 - `CONTENT_DIR` is also an `astro:env` variable. Without it, `Base` renders `SampleNotice`: a fixed accent tag in the gap above the header, top left, so placeholder builds are never mistaken for the real site.
 - Real entries keep their images next to them (`cover: ./<slug>-cover.png`). Images outside the project work in dev and build without extra config.
+- An entry can have a `video` (`mp4`, optional `webm`, `alt`), shown in place of the cover on the case study, with the cover as its poster; cards keep the still. Clips sit next to the entry like images. Vite doesn't process video in content collections, so `src/lib/video.ts` imports every clip in the work folder through the `@work` alias (`astro.config.mjs`, from `src/lib/work-dir.mjs`), and `vite.server.fs.allow` lets dev serve them from outside the project.
+- `WorkVideo` is muted, looping and `preload="none"`. It plays while at least half in view, and its button pauses it (looping motion needs a pause control). Under reduced motion it waits for the button. Without JavaScript it falls back to native controls.
 - Translated entries repeat every frontmatter field; only `title`, `role`, `summary` and the body change.
 - Archived entries (`status: archived`) have no `url`.
 - The current entries are Lorem Ipsum placeholders (Cyrillic pseudo-Latin text in `bg/`) with SVG images from `src/assets/placeholders/`. They exist to style against and get replaced by real case studies.
-- Work in progress lives in the content repo's `drafts/`. A case study moves into its `work/` when it's finished and passes the content rules in `PLAN.local.md`. `drafts/` and `*.local.md` stay gitignored here as a safety net.
+- Work in progress lives in the content repo's `drafts/`, laid out like `work/` (`drafts/en/<slug>.md`, media beside it). A case study moves into `work/` when it's finished and passes the content rules in `PLAN.local.md`. `drafts/` and `*.local.md` stay gitignored here as a safety net.
+- `pnpm dev:drafts` loads drafts beside the case studies, in the dev server only: `withDrafts` in `src/lib/work-dir.mjs` needs both `DRAFTS=true` and the `dev` command, so no build or deploy can include a draft, its images or its clips. The collection loads `work/` (and `drafts/`) from the content folder, and `generateId` drops that first folder, so ids stay `en/<slug>`.
 - When writing or editing a case study, check it against those rules and flag anything that crosses a line. When unsure, anonymise.
 
 ## Preview deploy
@@ -167,6 +170,7 @@ pnpm install
 pnpm build         # static build to dist/, placeholder content
 pnpm build:live    # static build with the real content (../nikolaidot.com-content)
 pnpm dev:live      # dev server with the real content
+pnpm dev:drafts    # dev server with the real content and the drafts
 pnpm deploy:live   # build with the real content and upload (see "Live deploy")
 pnpm preview       # serve the built site
 pnpm format        # prettier --write .
