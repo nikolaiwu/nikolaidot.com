@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig, envField, fontProviders } from "astro/config";
 import { fileURLToPath } from "node:url";
-import { workDir } from "./src/lib/work-dir.mjs";
+import { contentDir, draftsDir, workDir } from "./src/lib/work-dir.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -26,9 +26,9 @@ export default defineConfig({
   },
   vite: {
     // Case study videos are imported from the work folder, which may sit outside the project.
-    resolve: { alias: { "@work": workDir } },
+    resolve: { alias: { "@work": workDir, "@drafts": draftsDir } },
     server: {
-      fs: { allow: [fileURLToPath(new URL(".", import.meta.url)), workDir] },
+      fs: { allow: [fileURLToPath(new URL(".", import.meta.url)), contentDir] },
     },
   },
   i18n: {

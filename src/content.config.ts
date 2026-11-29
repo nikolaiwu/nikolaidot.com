@@ -2,14 +2,23 @@ import { existsSync } from "node:fs";
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { workDir } from "./lib/work-dir.mjs";
+import { contentDir, withDrafts, workDir } from "./lib/work-dir.mjs";
 
 if (!existsSync(workDir)) {
   throw new Error(`No case studies at ${workDir}`);
 }
 
 const work = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: workDir }),
+  loader: glob({
+    pattern: [
+      "work/**/*.{md,mdx}",
+      ...(withDrafts ? ["drafts/**/*.{md,mdx}"] : []),
+    ],
+    base: contentDir,
+    // "work/en/slug.md" and "drafts/en/slug.md" both become "en/slug".
+    generateId: ({ entry }) =>
+      entry.replace(/^(work|drafts)\//, "").replace(/\.mdx?$/, ""),
+  }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),

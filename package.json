@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "dev:live": "CONTENT_DIR=../nikolaidot.com-content astro dev",
+    "dev:drafts": "CONTENT_DIR=../nikolaidot.com-content DRAFTS=true astro dev",
     "build": "astro build",
     "build:live": "CONTENT_DIR=../nikolaidot.com-content astro build",
     "deploy:live": "sh scripts/deploy.sh",

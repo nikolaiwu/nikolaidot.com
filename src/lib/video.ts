@@ -1,15 +1,15 @@
 import path from "node:path";
 import type { WorkEntry } from "./work";
 
-// Every clip in the work folder, emitted as a hashed asset. Keys are relative
-// to the project root ("/src/…" inside it, "../…" outside), so resolve them.
+// Every clip in the work folder (and drafts, in dev:drafts), emitted as a hashed
+// asset. Keys are relative to the project root ("/src/…" inside it, "../…"
+// outside), so resolve them.
 const clips = new Map(
   Object.entries(
-    import.meta.glob<string>("@work/**/*.{mp4,webm}", {
-      query: "?url",
-      import: "default",
-      eager: true,
-    }),
+    import.meta.glob<string>(
+      ["@work/**/*.{mp4,webm}", "@drafts/**/*.{mp4,webm}"],
+      { query: "?url", import: "default", eager: true },
+    ),
   ).map(([key, url]) => [path.resolve(key.replace(/^\//, "")), url]),
 );
 
