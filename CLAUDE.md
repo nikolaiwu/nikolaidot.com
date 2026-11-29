@@ -88,12 +88,13 @@ Messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org
 - UI strings live in one dictionary per locale, `src/i18n/en.ts` and `src/i18n/bg.ts`. `bg` is typed as `typeof en`, so it must have every key `en` has. `src/i18n/ui.ts` holds the locale list and helpers; get strings with `const t = useTranslations(lang)`.
 - Build internal links with `getRelativeLocaleUrl(lang, path)` from `astro:i18n`, never by hand. Link to files in `public/` with `publicUrl()` from `src/lib/base.ts`. Both respect `base`, so the site also works from a subfolder.
 - The language switcher links to the same path in the other locale. Pass `translated={false}` to `Base` on pages without a translation; that also drops the `hreflang` alternates.
+- The favicon is `public/favicon.svg`: NV in ink on a paper square, so it reads on light and dark tabs. `favicon.ico` (16, 32, 48px) is rendered from it, and its `sizes="32x32"` keeps Chrome on the SVG.
 - `Base` renders `hreflang` alternates (each locale plus `x-default` → English), `og:locale` and `og:locale:alternate` (codes in `ogLocales` in `ui.ts`). Absolute URLs come from `site` in `astro.config.mjs`.
 - Longer page copy is Markdown, one file per locale (About: `src/content/about/{en,bg}.md`).
 - The About stack is data, not Markdown: `getStack(t)` in `src/data/stack.ts`, grouped as in the CV, with an `Icon` per item. `About` renders it after the Markdown, inside `.prose`, so it continues the numbered sections.
 - Contact details are in `src/data/contact.ts`, and the contact section is in the footer (`#contact`).
 - Years of experience come from `yearsOfExperience()` in `src/data/career.ts` (from August 2009). Render them with `<Years />`: counted at build time, then recounted in the browser, so the number stays current between deploys. In UI strings, `{years}` marks where it goes; render such a string with `<Years text={t(key)} />`, never with `t()` alone. Don't hard-code the number.
-- `public/` holds only the public CV (`cv-…-p.pdf`, `-p` for public): no phone number and no personal email. Before committing a new one, check its text, links and metadata.
+- `public/` holds the favicons and the public CV (`cv-…-p.pdf`, `-p` for public). The CV has no phone number and no personal email. Before committing a new one, check its text, links and metadata.
 
 ## Dot grid
 
