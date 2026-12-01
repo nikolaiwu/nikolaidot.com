@@ -43,8 +43,8 @@ const { src: posterSrc } = await getImage({ src: poster });
 <script>
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-  // Plays while at least half in view, unless the reader paused it or prefers
-  // reduced motion. The button is the pause control looping motion needs.
+  // Plays while at least a quarter is in view, unless the reader paused it or
+  // prefers reduced motion. The button is the pause control looping motion needs.
   class WorkVideo extends HTMLElement {
     #listeners = new AbortController();
     #observer?: IntersectionObserver;
@@ -93,7 +93,7 @@ const { src: posterSrc } = await getImage({ src: poster });
           this.#inView = entry.isIntersecting;
           update();
         },
-        { threshold: 0.5 },
+        { threshold: 0.25 },
       );
       this.#observer.observe(this);
     }
