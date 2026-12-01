@@ -75,7 +75,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   a {
     display: grid;
-    grid-template-columns: 3rem 2fr 1.5fr 1.5fr auto 2rem;
     align-items: baseline;
     gap: var(--space-m);
     padding: var(--space-m) var(--space-s);
@@ -87,6 +86,23 @@ const pad = (n: number) => String(n).padStart(2, "0");
     &:hover {
       color: var(--color-background);
       background: var(--color-foreground);
+    }
+  }
+
+  /* One grid shared by every row, so the columns line up: the year column
+     fits the widest year, such as an archived one. */
+  @media (width >= 48rem) {
+    .more {
+      display: grid;
+      grid-template-columns: 3rem 2fr 1.5fr 1.5fr auto 2rem;
+      column-gap: var(--space-m);
+    }
+
+    li,
+    a {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
     }
   }
 
@@ -116,6 +132,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
     align-self: center;
     justify-self: end;
     transition: translate 0.2s;
+  }
+
+  .year {
+    text-align: right;
   }
 
   /* Stacked: number, title and arrow on top, client · year under the title. */
