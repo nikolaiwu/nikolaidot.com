@@ -7,12 +7,16 @@ export type WorkEntry = CollectionEntry<"work">;
 export const getSlug = (entry: WorkEntry) =>
   entry.id.slice(entry.id.indexOf("/") + 1);
 
+// Featured entries first, by `order`; then the rest, newest first.
 export async function getWork(lang: Lang) {
   const entries = await getCollection("work", ({ id }) =>
     id.startsWith(`${lang}/`),
   );
   return entries.sort(
-    (a, b) => a.data.order - b.data.order || b.data.year - a.data.year,
+    (a, b) =>
+      Number(b.data.featured) - Number(a.data.featured) ||
+      (a.data.featured ? 0 : b.data.year - a.data.year) ||
+      a.data.order - b.data.order,
   );
 }
 

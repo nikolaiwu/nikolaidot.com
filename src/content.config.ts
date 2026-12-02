@@ -43,6 +43,7 @@ const work = defineCollection({
       // Omit for archived projects
       url: z.url().optional(),
       featured: z.boolean().default(false),
+      // Sorts the featured entries; the rest go newest first, by order within a year.
       order: z.number().default(99),
     }),
 });
