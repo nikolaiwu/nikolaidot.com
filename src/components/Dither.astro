@@ -11,6 +11,9 @@ interface Props {
   /** Share of random jitter on top of the ordered pattern, 0–1. */
   noise?: number;
   seed?: number;
+  /** Repeats the pattern across its container at a fixed pixel size
+   *  (--dither-pixel), instead of scaling it to the container's width. */
+  tile?: boolean;
   class?: string;
 }
 
@@ -20,6 +23,7 @@ const {
   fade = "up",
   noise = 0.35,
   seed = 7,
+  tile = false,
   class: className,
 } = Astro.props;
 
@@ -29,21 +33,44 @@ const path = ditherPath(
   (x, y) => (fade === "up" ? (y + 0.5) / rows : 1 - (x + 0.5) / cols),
   { noise, seed },
 );
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols} ${rows}" shape-rendering="crispEdges"><path d="${path}"/></svg>`;
 ---
 
-<svg
-  class:list={["dither", className]}
-  viewBox={`0 0 ${cols} ${rows}`}
-  fill="currentColor"
-  shape-rendering="crispEdges"
-  aria-hidden="true"
->
-  <path d={path}></path>
-</svg>
+{tile ? (
+  <div
+    class:list={["dither", "tile", className]}
+    style={{
+      "--cols": cols,
+      "--rows": rows,
+      "--pattern": `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+    }}
+    aria-hidden="true"
+  />
+) : (
+  <svg
+    class:list={["dither", className]}
+    viewBox={`0 0 ${cols} ${rows}`}
+    fill="currentColor"
+    shape-rendering="crispEdges"
+    aria-hidden="true"
+  >
+    <path d={path} />
+  </svg>
+)}
 
 <style>
   .dither {
     inline-size: 100%;
     block-size: auto;
+  }
+
+  /* The pattern as a mask, so it repeats, filled with the current colour.
+     Columns are a multiple of the 4 × 4 matrix, so the tiles meet seamlessly. */
+  .tile {
+    block-size: calc(var(--rows) * var(--dither-pixel));
+    background: currentColor;
+    mask: var(--pattern) 0 0 / calc(var(--cols) * var(--dither-pixel)) 100%
+      repeat-x;
   }
 </style>

@@ -3,7 +3,6 @@ import { email, mailto, profiles } from "../data/contact";
 import { useTranslations, type Lang } from "../i18n/ui";
 import Barcode from "./Barcode.astro";
 import Dither from "./Dither.astro";
-import DitherStairs from "./DitherStairs.astro";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -21,20 +20,10 @@ const builtWith = [
   { name: "typescript", label: "TypeScript" },
   { name: "css", label: "CSS" },
 ] as const;
-
-// Pixel columns across the full width, and across the staircase: both share
-// one pixel size.
-const edgeCols = 328;
-const stairsCols = 40;
 ---
 
-<footer style={`--edge-cols: ${edgeCols}; --stairs-cols: ${stairsCols}`}>
-  <div class="edge">
-    <Dither cols={edgeCols} rows={8} />
-  </div>
-  <div class="stairs">
-    <DitherStairs cols={stairsCols} />
-  </div>
+<footer>
+  <Dither cols={42} rows={8} tile class="edge" />
   <div class="container inner">
     <section id="contact" aria-labelledby="contact-title">
       <h2 id="contact-title" class="contact-title parallax">
@@ -82,9 +71,10 @@ const stairsCols = 40;
 <style>
   /* Full-width and inverted, so everything inside draws in currentColor. */
   footer {
+    --dither-pixel: 3px;
     position: relative;
-    /* Percentages resolve against the page width, as the dither edge does. */
-    margin-block-start: calc(var(--space-3xl) + 100% / 16);
+    /* Room for the dither edge's 8 rows above it. */
+    margin-block-start: calc(var(--space-3xl) + 8 * var(--dither-pixel));
     padding-block: var(--space-xl) var(--space-l);
     color: var(--color-background);
     background: var(--color-foreground);
@@ -98,30 +88,13 @@ const stairsCols = 40;
     container-type: inline-size;
   }
 
-  /* The page dissolves into the footer: a band of --edge-cols × 8 pixels
-     across the full width. */
-  .edge {
+  /* The page dissolves into the footer: a band of dither pixels, the same size
+     at every width, overlapping the footer by 1px so the two read as one. */
+  footer > :global(.edge) {
     position: absolute;
-    inset-inline-start: 0;
-    min-inline-size: 100%;
+    inset-inline: 0;
     inset-block-end: calc(100% - 1px);
     color: var(--color-foreground);
-  }
-
-  /* A pixel staircase climbing out of the footer up the page's left edge, at
-     the edge's pixel size. It overlaps the band by 1px so the two read as one,
-     and only shows where the side margin is wide enough for it. */
-  .stairs {
-    display: none;
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-end: calc(100% - 1px);
-    inline-size: calc(100% * var(--stairs-cols) / var(--edge-cols));
-    color: var(--color-foreground);
-
-    @media (width >= 100rem) {
-      display: block;
-    }
   }
 
   section {
@@ -145,6 +118,10 @@ const stairsCols = 40;
 
     .colophon {
       grid-area: 2 / 2;
+    }
+
+    .contact-title {
+      --depth: -12;
     }
   }
 
@@ -193,7 +170,7 @@ const stairsCols = 40;
   }
 
   .contact-title {
-    --depth: -12;
+    --depth: -6;
   }
 
   .contact-menu {
