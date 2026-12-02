@@ -119,7 +119,7 @@ Messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org
 
 ## Footer
 
-- The footer is a full-width inverted band with a `.container` inside. `Dither` dissolves the page into it along the top edge, and `DitherStairs` climbs the left margin from `100rem`. Both are generated at build time as one SVG path each (`src/lib/dither.ts`).
+- The footer is a full-width inverted band with a `.container` inside. `Dither` dissolves the page into it along the top edge. The pattern is generated at build time as one SVG path (`src/lib/dither.ts`). `Dither` scales it to its container by default; with `tile` (the footer edge) it repeats as a CSS mask at a fixed pixel size, `--dither-pixel`, so the pixels look the same at every width. Tile widths should be a multiple of 4 columns, the dither matrix's size, so the tiles meet without a seam.
 - The colophon lists what the site is built with as labelled icons. Its barcode is a scannable Code 128 (`Barcode` with `src/lib/code128.ts`) that reads `418 I'M A TEAPOT`. The box's padding is the barcode's quiet zone. On 1x screens the barcode snaps to whole pixels per module so it still scans.
 
 ## Components
