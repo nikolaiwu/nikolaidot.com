@@ -146,6 +146,7 @@ Messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org
 - The current entries are Lorem Ipsum placeholders (Cyrillic pseudo-Latin text in `bg/`) with SVG images from `src/assets/placeholders/`. They exist to style against and get replaced by real case studies.
 - Work in progress lives in the content repo's `drafts/`, laid out like `work/` (`drafts/en/<slug>.md`, media beside it). A case study moves into `work/` when it's finished and passes the content rules in `PLAN.local.md`. `drafts/` and `*.local.md` stay gitignored here as a safety net.
 - `pnpm dev:drafts` loads drafts beside the case studies, in the dev server only: `withDrafts` in `src/lib/work-dir.mjs` needs both `DRAFTS=true` and the `dev` command, so no build or deploy can include a draft, its images or its clips. The collection loads `work/` (and `drafts/`) from the content folder, and `generateId` drops that first folder, so ids stay `en/<slug>`.
+- After moving a draft into `work/`, restart the dev server with `--force` (`pnpm dev:live --force`). The dev content cache (`.astro/data-store.json`) keeps an unchanged entry under the same id, with its old `drafts/` path, so its relative cover and video paths fail. Builds have their own cache and aren't affected.
 - When writing or editing a case study, check it against those rules and flag anything that crosses a line. When unsure, anonymise.
 
 ## Preview deploy
