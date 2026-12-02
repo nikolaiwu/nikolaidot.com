@@ -38,7 +38,8 @@ const work = defineCollection({
           alt: z.string(),
         })
         .optional(),
-      status: z.enum(["live", "archived"]),
+      // "development" is a project not launched yet; its url can point to the coming site.
+      status: z.enum(["live", "development", "archived"]),
       // Omit for archived projects
       url: z.url().optional(),
       featured: z.boolean().default(false),

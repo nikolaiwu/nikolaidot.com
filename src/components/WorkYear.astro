@@ -12,4 +12,4 @@ const { status, year } = entry.data;
 const t = useTranslations(lang);
 ---
 
-{status === "archived" ? `${t("work.archived")} · ${year}` : year}
+{status === "live" ? year : `${t(`work.${status}`)} · ${year}`}

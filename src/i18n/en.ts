@@ -48,6 +48,7 @@ export const en = {
     "A small selection of the projects I've worked on over the years. The rest are private, or the internet forgot them long ago.",
   "work.more": "More work",
   "work.archived": "Archived",
+  "work.development": "In development",
   "work.client": "Client",
   "work.role": "Role",
   "work.year": "Year",
