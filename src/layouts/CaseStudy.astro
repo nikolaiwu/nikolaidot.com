@@ -3,10 +3,12 @@ import { Image } from "astro:assets";
 import { render } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Arrow from "../components/Arrow.astro";
+import Icon from "../components/Icon.astro";
 import PageHeader from "../components/PageHeader.astro";
 import PillLink from "../components/PillLink.astro";
 import WorkVideo from "../components/WorkVideo.astro";
 import WorkYear from "../components/WorkYear.astro";
+import { stackIcons } from "../data/stack";
 import { useTranslations, type Lang } from "../i18n/ui";
 import { getVideoSources } from "../lib/video";
 import { getSlug, getWork, type WorkEntry } from "../lib/work";
@@ -75,9 +77,15 @@ const number = String(index + 1).padStart(2, "0");
             <dt class="label">{t("work.stack")}</dt>
             <dd>
               <ul class="label">
-                {stack.map((item) => (
-                  <li>{item}</li>
-                ))}
+                {stack.map((item) => {
+                  const icon = stackIcons.get(item);
+                  return (
+                    <li>
+                      {icon && <Icon name={icon} />}
+                      <span>{item}</span>
+                    </li>
+                  );
+                })}
               </ul>
             </dd>
           </div>
@@ -156,12 +164,27 @@ const number = String(index + 1).padStart(2, "0");
     line-height: var(--leading-snug);
   }
 
+  /* One tool per line, with its icon, if it has one. Names line up either way. */
   .facts ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-s);
+    display: grid;
+    gap: var(--space-2xs);
     padding: 0;
     list-style: none;
+  }
+
+  .facts li {
+    display: grid;
+    grid-template-columns: 1.25em 1fr;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .facts li span {
+    grid-column: 2;
+  }
+
+  .facts ul :global(.icon) {
+    font-size: 1.25em;
   }
 
   .stack {

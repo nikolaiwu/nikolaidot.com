@@ -1,6 +1,9 @@
-import type { useTranslations } from "../i18n/ui";
+import type { ComponentProps } from "astro/types";
+import type Icon from "../components/Icon.astro";
+import { useTranslations } from "../i18n/ui";
 
 type T = ReturnType<typeof useTranslations>;
+type IconName = ComponentProps<typeof Icon>["name"];
 
 // Grouped as in the CV. Icon names are keys in Icon.astro.
 export const getStack = (t: T) =>
@@ -62,3 +65,29 @@ export const getStack = (t: T) =>
       ],
     },
   ] as const;
+
+// Icons for case study stacks, by the names in their frontmatter (English in
+// both locales): the About stack's, plus tools only case studies list.
+export const stackIcons = new Map<string, IconName>([
+  ...getStack(useTranslations("en")).flatMap(({ items }) =>
+    items.map(({ icon, label }): [string, IconName] => [label, icon]),
+  ),
+  ["Blade", "laravel"],
+  ["Bootstrap-Vue", "bootstrap"],
+  ["Design tokens", "component"],
+  ["Docker", "docker"],
+  ["GitHub Actions", "githubactions"],
+  ["Google Maps", "googlemaps"],
+  ["GSAP", "gsap"],
+  ["Heatmaps", "flame"],
+  ["npm", "npm"],
+  ["PHP", "php"],
+  ["PrimeNG", "primeng"],
+  ["RxJS", "reactivex"],
+  ["Sage", "sage"],
+  ["SCSS", "sass"],
+  ["SVG", "svg"],
+  ["Vite", "vite"],
+  ["Vue 2", "vue"],
+  ["Yoast SEO", "yoast"],
+]);
